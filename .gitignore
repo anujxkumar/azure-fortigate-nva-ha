@@ -1,0 +1,14 @@
+# Secrets and state
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+*.tfvars
+!*.tfvars.example
+*.lic
+*.pfx
+*.pem
+*.key
+*secret*
+.env
+*.log

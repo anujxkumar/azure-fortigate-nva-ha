@@ -1,0 +1,4 @@
+subscription_id   = "<SUBSCRIPTION_ID>"
+location          = "eastus"
+admin_source_cidr = "198.51.100.0/24"
+# admin_password and ha_password: export TF_VAR_admin_password / TF_VAR_ha_password
