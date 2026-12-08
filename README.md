@@ -13,6 +13,17 @@
 
 ---
 
+## Contents
+- [1. Overview & scope](#1-overview--scope)
+- [2. Review / discovery](#2-review--discovery)
+- [3. Planning](#3-planning)
+- [4. Deployment / configuration](#4-deployment--configuration)
+- [5. Validation & testing](#5-validation--testing)
+- [6. Rollback](#6-rollback)
+- [7. Common pitfalls (from Fortinet and Microsoft documentation)](#7-common-pitfalls-from-fortinet-and-microsoft-documentation)
+- [8. Lessons learned (apply on every build)](#8-lessons-learned-apply-on-every-build)
+- [References](#references)
+
 ## 1. Overview & scope
 
 ~~~mermaid
@@ -89,6 +100,26 @@ Azure reserves the first 4 and the last address of every subnet, so .4 is the fi
 ---
 
 ## 4. Deployment / configuration
+### Run it
+1. Marketplace prerequisites with [`fgt-prereqs.sh`](scripts/cli/fgt-prereqs.sh) (Cloud Shell, bash): lists the current FortiGate images, accepts the terms for the URN you pick, and has the UDR helper commands.
+   ```bash
+   bash scripts/cli/fgt-prereqs.sh
+   ```
+2. Full HA build with Terraform in [`terraform/`](terraform/): copy [`terraform.tfvars.example`](terraform/terraform.tfvars.example) to `terraform.tfvars` and set `subscription_id`, `location`, `resource_group`, `vm_size`, `admin_username`, `admin_source_cidr`. Pass the passwords as environment variables so they never land in a file:
+   ```bash
+   export TF_VAR_admin_password='<strong password>'
+   export TF_VAR_ha_password='<strong password>'
+   cd terraform && terraform init && terraform plan -out fgt.tfplan && terraform apply fgt.tfplan
+   ```
+   The VMs boot with [`fgt-a.conf`](terraform/fgt-a.conf) / [`fgt-b.conf`](terraform/fgt-b.conf) as custom data (Phase 4 below).
+3. Check HA and LB health with [`Test-FgtHa.ps1`](scripts/powershell/Test-FgtHa.ps1) after the build and after every failover test:
+   ```powershell
+   Connect-AzAccount
+   .\scripts\powershell\Test-FgtHa.ps1
+   ```
+4. Day-2 FortiOS configuration (policies, VIPs, S2S VPN) from [`docs/fortios-day2.md`](docs/fortios-day2.md).
+
+The phases below describe what the build does, so you can also do it by hand in the portal.
 
 ### Phase 1: Marketplace prerequisites
 1. Find the current image: `az vm image list --publisher fortinet --offer fortinet_fortigate-vm_v5 --all -o table`.
@@ -159,8 +190,27 @@ See [`docs/fortios-day2.md`](docs/fortios-day2.md) for CLI.
 2. Keep FortiOS config in source control (bootstrap + day-2), and back up both units after every change.
 3. Use management NICs (port4) with source-restricted NSGs. Never manage through the data path.
 
-## 9. Handover
-Topology, IP plan, LB rules list, FortiOS backups (both units), HA failover test results, licence records (BYOL), admin access procedure.
-
 ## References
-Fortinet Docs: *FortiGate-VM on Azure: Active-Passive HA with Azure load balancers*, *Azure SDN connector*, *Unicast HA heartbeat*. Fortinet `azure-templates` repository on GitHub. Microsoft Learn: *High availability ports overview*, *Deploy highly available NVAs*, *Load balancer floating IP*.
+**Fortinet**
+- [HA for FortiGate-VM on Azure (Azure Administration Guide)](https://docs.fortinet.com/document/fortigate-public-cloud/7.4.0/azure-administration-guide/983245)
+- [FortiGate-VM Azure Administration Guide (latest)](https://docs.fortinet.com/document/fortigate-public-cloud/7.6.0/azure-administration-guide)
+- [Fortinet azure-templates: Active-Passive with ELB/ILB](https://github.com/fortinet/azure-templates/tree/main/FortiGate/Active-Passive-ELB-ILB)
+
+**Microsoft Learn**
+- [Deploy highly available NVAs](https://learn.microsoft.com/azure/architecture/networking/guide/network-virtual-appliance-high-availability)
+- [Load Balancer HA ports](https://learn.microsoft.com/azure/load-balancer/load-balancer-ha-ports-overview)
+- [Load Balancer floating IP](https://learn.microsoft.com/azure/load-balancer/load-balancer-floating-ip)
+- [Load Balancer health probes](https://learn.microsoft.com/azure/load-balancer/load-balancer-custom-probe-overview)
+- [Load Balancer outbound rules](https://learn.microsoft.com/azure/load-balancer/outbound-rules)
+- [Network interfaces: enable IP forwarding](https://learn.microsoft.com/azure/virtual-network/virtual-network-network-interface)
+- [Accelerated networking](https://learn.microsoft.com/azure/virtual-network/accelerated-networking-overview)
+- [Find Marketplace images](https://learn.microsoft.com/azure/virtual-machines/linux/cli-ps-findimage)
+- [az vm image terms](https://learn.microsoft.com/cli/azure/vm/image/terms)
+- [Virtual network traffic routing (UDRs)](https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview)
+- [Network Watcher next hop](https://learn.microsoft.com/azure/network-watcher/next-hop-overview)
+
+**Terraform (azurerm)**
+- [azurerm_lb](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/lb)
+- [azurerm_linux_virtual_machine](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/linux_virtual_machine)
+- [azurerm_network_interface](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/network_interface)
+- [azurerm_route_table](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/route_table)
