@@ -3,6 +3,19 @@
 > **Use this when:** the client standardises on FortiGate (same policies, VPNs, SD-WAN and FortiManager/FortiAnalyzer as on-prem) and wants a FortiGate pair as the hub firewall in Azure instead of, or in front of, Azure Firewall.
 > **Platforms:** FortiGate-VM (PAYG or BYOL) from Azure Marketplace, FortiOS 7.2/7.4, Azure Standard Load Balancer (public + internal), Terraform / Azure CLI / PowerShell  ·  **Effort:** 1–2 days  ·  **Risk:** High (all traffic flows through the NVA)
 
+**At a glance**
+
+```mermaid
+flowchart LR
+  NET["Internet"] --> ELB["External<br/>load balancer"]
+  ELB --> FA["FortiGate A<br/>active"]
+  ELB -.-> FB["FortiGate B<br/>passive"]
+  FA <-- "HA sync" --> FB
+  FA --> ILB["Internal<br/>load balancer"]
+  FB -.-> ILB
+  ILB --> SP["Spoke VNets<br/>via UDRs"]
+```
+
 | What | Path |
 |---|---|
 | Terraform (full HA build) | [`terraform/`](terraform/) |
