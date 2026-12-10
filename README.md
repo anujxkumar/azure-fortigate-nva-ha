@@ -3,6 +3,13 @@
 > **Use this when:** the client standardises on FortiGate (same policies, VPNs, SD-WAN and FortiManager/FortiAnalyzer as on-prem) and wants a FortiGate pair as the hub firewall in Azure instead of, or in front of, Azure Firewall.
 > **Platforms:** FortiGate-VM (PAYG or BYOL) from Azure Marketplace, FortiOS 7.2/7.4, Azure Standard Load Balancer (public + internal), Terraform / Azure CLI / PowerShell  ·  **Effort:** 1–2 days  ·  **Risk:** High (all traffic flows through the NVA)
 
+> [!NOTE]
+> **In plain words:** Some companies already use FortiGate firewalls in their offices and want the same firewall, with the same rules and skills, guarding their Azure network. This guide runs two FortiGates in Azure as a pair: one does the work while the other waits, and if the first one fails the second takes over within seconds, so nobody notices.
+>
+> **Who it helps:** Teams that use Fortinet and are moving workloads into Azure.  
+> **What you end up with:** A FortiGate pair that keeps working if one box fails, as the front door of the Azure network.  
+> **Real-world size:** 1–2 days. High risk while building, because all traffic passes through it.
+
 **At a glance**
 
 ```mermaid
