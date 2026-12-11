@@ -210,6 +210,16 @@ See [`docs/fortios-day2.md`](docs/fortios-day2.md) for CLI.
 2. Keep FortiOS config in source control (bootstrap + day-2), and back up both units after every change.
 3. Use management NICs (port4) with source-restricted NSGs. Never manage through the data path.
 
+## Symptoms and error messages this guide helps with
+
+If you searched for one of these, you're in the right place:
+
+- **FortiGate active-passive HA in Azure: failover doesn't move traffic**: Load balancer health probes or SDN connector routing not set up.
+- **Azure load balancer health probe shows FortiGate down**: Probe port not allowed or not answered by the FortiGate.
+- **Traffic only works through one FortiGate in Azure**: Asymmetric routing or missing HA ports rule on the internal load balancer.
+- **Do I need IP forwarding on FortiGate NICs in Azure?**: Yes, on every NIC that forwards traffic.
+- **Terraform / Azure CLI to deploy FortiGate-VM HA behind load balancers**: Deployment code in this guide.
+
 ## References
 **Fortinet**
 - [HA for FortiGate-VM on Azure (Azure Administration Guide)](https://docs.fortinet.com/document/fortigate-public-cloud/7.4.0/azure-administration-guide/983245)
